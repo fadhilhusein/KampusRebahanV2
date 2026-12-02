@@ -8,6 +8,7 @@ import { motion, useReducedMotion } from "motion/react";
 import ButtonPrimary from "@/components/ui/ButtonPrimary";
 import { EASE } from "@/components/ui/Reveal";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useMaintenance } from "@/components/ui/MaintenanceProvider";
 import { useToast } from "@/components/ui/ToastContext";
 import type { LoyaltyState } from "@/lib/loyalty";
 
@@ -32,6 +33,7 @@ async function fetchLoyalty(): Promise<LoyaltyResult> {
 export default function LoyaltyCard() {
   const { data: session } = useSession();
   const { addToast } = useToast();
+  const maintenance = useMaintenance();
   const reduce = useReducedMotion();
 
   const [state, setState] = useState<LoyaltyState | null>(null);
@@ -217,7 +219,7 @@ export default function LoyaltyCard() {
                     </div>
 
                     {unlocked && !redeemOpen && (
-                      <ButtonPrimary type="button" variant="secondary" onClick={openRedeem} className="kr-press">
+                      <ButtonPrimary type="button" variant="secondary" onClick={openRedeem} disabled={maintenance} className="kr-press">
                         <Gift size={15} />
                         Tukar Kupon
                       </ButtonPrimary>
@@ -262,7 +264,7 @@ export default function LoyaltyCard() {
                       )}
 
                       <div className="flex items-center gap-3">
-                        <ButtonPrimary type="submit" disabled={redeeming} className="kr-press">
+                        <ButtonPrimary type="submit" disabled={maintenance || redeeming} className="kr-press">
                           {redeeming ? <Loader2 size={15} className="animate-spin" /> : <Gift size={15} />}
                           {redeeming ? "Memproses..." : "Konfirmasi Tukar"}
                         </ButtonPrimary>

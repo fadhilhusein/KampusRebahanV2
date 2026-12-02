@@ -96,3 +96,7 @@ export const isTopupQrisGatewayEnabled = () => getBoolSetting("topup_qris_gatewa
 export const setTopupQrisGatewayEnabled = (v: boolean) => setSetting("topup_qris_gateway_enabled", String(v));
 export const isTopupQrisBridgeEnabled = () => getBoolSetting("topup_qris_bridge_enabled", false);
 export const setTopupQrisBridgeEnabled = (v: boolean) => setSetting("topup_qris_bridge_enabled", String(v));
+
+// Maintenance: blocks new purchases/top ups (API) and shows a notice (UI). Off unless an admin turns it on.
+export const isMaintenanceMode = () => getBoolSetting("maintenance_mode", false);
+export const setMaintenanceMode = (v: boolean) => setSetting("maintenance_mode", String(v));

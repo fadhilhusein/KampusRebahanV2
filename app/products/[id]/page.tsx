@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useMaintenance } from "@/components/ui/MaintenanceProvider";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -98,6 +99,7 @@ function ProductDetailContent({ id }: { id: string }) {
         maximumFractionDigits: 0,
       }).format(selected.price)
     : null;
+  const maintenance = useMaintenance();
   const soldOut = !selected || selected.stock === 0;
   const flags = selected ? variantFlags(selected) : null;
   return (
@@ -224,7 +226,7 @@ function ProductDetailContent({ id }: { id: string }) {
                     </p>
                   </div>
                   <ButtonPrimary
-                    disabled={soldOut}
+                    disabled={soldOut || maintenance}
                     onClick={() => {
                       if (selected)
                         router.push(
@@ -232,7 +234,7 @@ function ProductDetailContent({ id }: { id: string }) {
                         );
                     }}
                   >
-                    {soldOut ? "Stok habis" : "Beli sekarang"}
+                    {maintenance ? "Sedang maintenance" : soldOut ? "Stok habis" : "Beli sekarang"}
                   </ButtonPrimary>
                 </div>
                 {selected && (flags?.sharing || flags?.noWarranty || flags?.po) && (

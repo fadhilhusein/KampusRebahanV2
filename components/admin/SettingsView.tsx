@@ -18,6 +18,7 @@ interface Settings {
   referral_min_payout: number;
   topup_qris_gateway_enabled: boolean;
   topup_qris_bridge_enabled: boolean;
+  maintenance_mode: boolean;
 }
 
 const methods = [
@@ -176,6 +177,16 @@ export default function SettingsView() {
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
           <div className="flex flex-col gap-5">
+          <Group title="Mode maintenance" description="Saat menyala, pengunjung melihat popup maintenance dan tombol beli, bayar, top up, serta tukar kupon dinonaktifkan. Admin tetap bisa masuk.">
+            <div className="flex min-h-16 items-center gap-4">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold">{s.maintenance_mode ? "Menyala" : "Mati"}</span>
+                <span className="block text-[13px] text-muted">Berlaku langsung, tanpa tombol simpan.</span>
+              </span>
+              <Switch label="Mode maintenance" checked={s.maintenance_mode} onChange={(v) => !saving && save("maintenance", [{ maintenance_mode: v }])} />
+            </div>
+          </Group>
+
           <Group title="Harga" description="Markup ditambahkan ke harga modal dari supplier.">
             <Field id="markup" label="Markup harga" suffix="%" min={0} max={1000} step={0.1} value={markup} onChange={setMarkup} />
             <button type="button" disabled={saving === "price"} onClick={() => save("price", [{ markup_percent: Number(markup) }])} className={`${buttonClass("primary")} min-h-12 w-full`}>

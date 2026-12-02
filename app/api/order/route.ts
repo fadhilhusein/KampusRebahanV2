@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { maintenanceBlock } from "@/lib/maintenance";
 import { warungApi } from "@/lib/api";
 import { bayarGg, QRIS_GATEWAY_MAX_AMOUNT } from "@/lib/bayarGg";
 import { paymentBridge } from "@/lib/paymentBridge";
@@ -15,6 +16,9 @@ const OUT_OF_STOCK = () => NextResponse.json({ success: false, message: "Stok ti
 
 export async function POST(req: NextRequest) {
   try {
+    const blocked = await maintenanceBlock();
+    if (blocked) return blocked;
+
     const session = await auth();
     const email = session?.user?.email;
     if (!email) {

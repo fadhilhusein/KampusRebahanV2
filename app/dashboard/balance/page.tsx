@@ -9,6 +9,7 @@ import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import Reveal, { RevealItem } from "@/components/ui/Reveal";
 import ButtonPrimary from "@/components/ui/ButtonPrimary";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useMaintenance } from "@/components/ui/MaintenanceProvider";
 import { useToast } from "@/components/ui/ToastContext";
 import { Zap } from "lucide-react";
 
@@ -26,6 +27,7 @@ function formatPrice(price: number) {
 export default function BalancePage() {
   const router = useRouter();
   const { addToast } = useToast();
+  const maintenance = useMaintenance();
 
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState<BalanceTransaction[]>([]);
@@ -169,9 +171,9 @@ export default function BalancePage() {
               </div>
             )}
 
-            <ButtonPrimary type="submit" disabled={topupLoading || methods?.length === 0} className="kr-press w-full">
+            <ButtonPrimary type="submit" disabled={maintenance || topupLoading || methods?.length === 0} className="kr-press w-full">
               <Zap size={16} aria-hidden="true" />
-              {topupLoading ? "Memproses..." : "Isi saldo via QRIS"}
+              {maintenance ? "Sedang maintenance" : topupLoading ? "Memproses..." : "Isi saldo via QRIS"}
             </ButtonPrimary>
           </form>
         </RevealItem>

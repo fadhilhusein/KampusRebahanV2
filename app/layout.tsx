@@ -4,6 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { ToastProvider } from "@/components/ui/ToastContext";
 import NextAuthSessionProvider from "@/components/ui/SessionProvider";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
+import MaintenanceProvider from "@/components/ui/MaintenanceProvider";
 import RefCapture from "@/components/referral/RefCapture";
 import { Inter, Inter_Tight } from "next/font/google";
 
@@ -51,7 +52,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-card text-ink font-sans">
         <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false} storageKey="kr-theme">
           <NextAuthSessionProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              <MaintenanceProvider>{children}</MaintenanceProvider>
+            </ToastProvider>
             <WhatsAppButton />
             <RefCapture />
           </NextAuthSessionProvider>

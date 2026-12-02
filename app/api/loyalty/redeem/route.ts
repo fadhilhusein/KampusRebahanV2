@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { maintenanceBlock } from "@/lib/maintenance";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { warungApi } from "@/lib/api";
@@ -11,6 +12,9 @@ class CouponUnavailableError extends Error {}
 
 export async function POST(req: NextRequest) {
   try {
+    const blocked = await maintenanceBlock();
+    if (blocked) return blocked;
+
     const session = await auth();
     const email = session?.user?.email;
     if (!email) {

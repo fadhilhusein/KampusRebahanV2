@@ -7,6 +7,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ButtonPrimary, { buttonClass } from "@/components/ui/ButtonPrimary";
 import { CheckoutSkeleton } from "@/components/ui/Skeleton";
+import { useMaintenance } from "@/components/ui/MaintenanceProvider";
 import { useToast } from "@/components/ui/ToastContext";
 import type { Product, ProductVariant } from "@/lib/types";
 import { Calculator, Gift, Lock, LockOpen, QrCode, Landmark, ScrollText, Wallet } from "lucide-react";
@@ -34,6 +35,7 @@ function CheckoutContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { addToast } = useToast();
+  const maintenance = useMaintenance();
 
   const variantId = searchParams.get("variant_id") ?? "";
   const productId = searchParams.get("product_id") ?? "";
@@ -371,12 +373,12 @@ function CheckoutContent() {
             )}
             <ButtonPrimary
               type="submit"
-              disabled={!agreed || loading || stockExceeded || outOfStock || emailInviteMissing || (paymentMethod === "BALANCE" && balanceInsufficient) || (paymentMethod === "REFERRAL_BALANCE" && referralInsufficient) || noMethodUsable}
+              disabled={maintenance || !agreed || loading || stockExceeded || outOfStock || emailInviteMissing || (paymentMethod === "BALANCE" && balanceInsufficient) || (paymentMethod === "REFERRAL_BALANCE" && referralInsufficient) || noMethodUsable}
               className="w-full"
               aria-describedby={agreed ? undefined : "checkout-agree-hint"}
             >
               {agreed ? <LockOpen size={16} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />}
-              {loading ? "Memproses..." : outOfStock ? "Stok habis" : `Bayar ${formatPrice(totalSell)}`}
+              {maintenance ? "Sedang maintenance" : loading ? "Memproses..." : outOfStock ? "Stok habis" : `Bayar ${formatPrice(totalSell)}`}
             </ButtonPrimary>
             <p id="checkout-agree-hint" className="-mt-3 text-center text-xs text-muted">
               {variant && !agreed ? "Centang pernyataan di atas untuk melanjutkan." : "Instruksi pembayaran akan ditampilkan setelah order dibuat."}

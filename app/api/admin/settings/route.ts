@@ -17,13 +17,15 @@ import {
   setTopupQrisGatewayEnabled,
   isTopupQrisBridgeEnabled,
   setTopupQrisBridgeEnabled,
+  isMaintenanceMode,
+  setMaintenanceMode,
 } from "@/lib/settings";
 
 export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
 
-  const [markup, bankTransferEnabled, qrisGatewayEnabled, qrisBridgeEnabled, referralPercent, referralMinPayout, topupGateway, topupBridge] = await Promise.all([
+  const [markup, bankTransferEnabled, qrisGatewayEnabled, qrisBridgeEnabled, referralPercent, referralMinPayout, topupGateway, topupBridge, maintenanceMode] = await Promise.all([
     getMarkupPercent(),
     isBankTransferEnabled(),
     isQrisGatewayEnabled(),
@@ -32,6 +34,7 @@ export async function GET() {
     getReferralMinPayout(),
     isTopupQrisGatewayEnabled(),
     isTopupQrisBridgeEnabled(),
+    isMaintenanceMode(),
   ]);
 
   return NextResponse.json({
@@ -45,6 +48,7 @@ export async function GET() {
       referral_min_payout: referralMinPayout,
       topup_qris_gateway_enabled: topupGateway,
       topup_qris_bridge_enabled: topupBridge,
+      maintenance_mode: maintenanceMode,
     },
   });
 }
@@ -116,6 +120,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message: body.topup_qris_bridge_enabled ? "Top up via QRIS Bridge diaktifkan." : "Top up via QRIS Bridge dimatikan.",
+    });
+  }
+
+  if (body.maintenance_mode !== undefined) {
+    await setMaintenanceMode(Boolean(body.maintenance_mode));
+    return NextResponse.json({
+      success: true,
+      message: body.maintenance_mode ? "Mode maintenance dinyalakan." : "Mode maintenance dimatikan.",
     });
   }
 

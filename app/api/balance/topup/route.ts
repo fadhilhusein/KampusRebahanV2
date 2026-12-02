@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { maintenanceBlock } from "@/lib/maintenance";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { rateLimit, tooManyRequests } from "@/lib/rateLimit";
@@ -9,6 +10,9 @@ import { parseGatewayTime } from "@/lib/stockRules";
 
 export async function POST(req: NextRequest) {
   try {
+    const blocked = await maintenanceBlock();
+    if (blocked) return blocked;
+
     const session = await auth();
     const email = session?.user?.email;
     if (!email) {
